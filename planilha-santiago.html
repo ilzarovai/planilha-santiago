@@ -86,6 +86,11 @@
     <span class="contador" id="contador"></span>
   </div>
   <div class="acoes extra" id="extra">
+    <select id="semanaCarregar" style="font-size:12.5px;padding:6px 8px;border:1px solid var(--linha);border-radius:8px">
+      <option value="1">Semana 1</option><option value="2">Semana 2</option>
+      <option value="3">Semana 3</option><option value="4">Semana 4</option>
+    </select>
+    <button class="btn" onclick="carregarListaSemana()">Carregar lista</button>
     <button class="btn" onclick="copiar()">Copiar</button>
     <button class="btn" id="btnBr" onclick="alternarBr()">Ocultar nomes do Brasil</button>
     <button class="btn perigo" onclick="limparSemana()">Limpar semana</button>
@@ -224,7 +229,6 @@ const GRUPOS = [
     {cl:"Pollo: pechuga", br:"frango: peito"},
     {cl:"Pollo: trutro", br:"frango: sobrecoxa"},
     {cl:"Pollo entero", br:"frango inteiro"},
-    {cl:"Vacuno", br:"carne bovina"},
     {cl:"Cerdo: costillar", br:"porco: costela"},
     {cl:"Cerdo: lomo", br:"porco: lombo"},
     {cl:"Cerdo: filetito", br:"porco: filezinho"},
@@ -262,6 +266,7 @@ const GRUPOS = [
     {cl:"Anís estrellado", br:"anis estrelado"},
     {cl:"Nuez moscada", br:"noz-moscada"},
     {cl:"Merkén", br:"pimenta defumada"},
+    {cl:"Harissa", br:"harissa"},
     {cl:"Perejil", br:"salsinha"},
     {cl:"Salvia", br:"sálvia"},
     {cl:"Tomillo", br:"tomilho"},
@@ -294,6 +299,7 @@ const GRUPOS = [
     {cl:"Pistachos", br:"pistache"},
     {cl:"Avellanas", br:"avelã"},
     {cl:"Coco rallado", br:"coco ralado"},
+    {cl:"Macadamia", br:"macadâmia"},
     {cl:"Pasas", br:"uvas-passas"},
     {cl:"Higos secos", br:"figos secos"},
     {cl:"Ciruelas secas", br:"ameixas secas"},
@@ -318,6 +324,9 @@ const GRUPOS = [
     {cl:"Psyllium", br:"psyllium"},
     {cl:"Aceite de coco", br:"óleo de coco"},
     {cl:"Polvo de hornear", br:"fermento químico"},
+    {cl:"Levadura biológica", br:"fermento biológico"},
+    {cl:"Goma xantana", br:"goma xantana"},
+    {cl:"Probióticos", br:"probióticos (farmácia)"},
     {cl:"Azúcar rubia", br:"açúcar demerara (ou de coco)"},
     {cl:"Agua de coco", br:"água de coco"},
     {cl:"Aminos de coco", br:"shoyu de coco (loja natural)"},
@@ -330,6 +339,12 @@ const GRUPOS = [
   ]},
 ];
 
+const LISTA_SEMANA = {
+  1: ["Aceite de coco", "Aceite de oliva", "Aceitunas", "Aceto balsámico", "Adobo", "Agua de coco", "Ajo", "Ají verde (cristal)", "Albahaca", "Almendras", "Anís estrellado", "Apio", "Arroz integral", "Avena", "Azúcar rubia", "Bebida vegetal de almendras", "Betarraga", "Brócoli", "Camote", "Canela", "Cardamomo", "Cebolla", "Cebolla morada", "Cerdo: lomo", "Champiñón", "Chía", "Ciboulette", "Ciruelas secas", "Coco rallado", "Curry", "Cúrcuma", "Damasco seco", "Durazno", "Dátiles", "Garbanzo", "Goma xantana", "Harina de arroz", "Harina de garbanzo", "Harina de plátano verde", "Harina de quinoa", "Harissa", "Higos secos", "Hinojo", "Huevo de gallina", "Jengibre", "Laurel", "Leche de coco (lata)", "Lechuga costina", "Lenteja", "Levadura biológica", "Limón", "Limón amarillo", "Linaza", "Macadamia", "Mango", "Manzana", "Mejorana", "Merluza", "Miso", "Naranja", "Nueces", "Nuez de Brasil", "Nuez moscada", "Orégano", "Palta", "Papaya", "Pasas", "Pepino", "Perejil", "Pimentón", "Pimienta negra", "Piña", "Plátano", "Pollo: pechuga", "Polvo de hornear", "Poroto blanco", "Poroto verde", "Probióticos", "Psyllium", "Puerro (parte blanca)", "Páprica", "Queso de búfala", "Quinoa", "Repollo morado", "Romero", "Sal", "Salvia", "Semillas de girasol", "Sésamo", "Tahini", "Tomate", "Tomillo", "Zanahoria", "Zapallito italiano", "Zapallo camote"],
+  2: ["Aceite de coco", "Aceite de oliva", "Aceitunas", "Aceto balsámico", "Adobo", "Agua de coco", "Ajo", "Ají", "Albahaca", "Almendras", "Apio", "Arroz integral", "Avena", "Azúcar rubia", "Bebida vegetal de almendras", "Berenjena", "Brócoli", "Canela", "Cardamomo", "Cebolla", "Cebolla morada", "Chía", "Ciboulette", "Ciruelas secas", "Coco rallado", "Coliflor", "Cúrcuma", "Damasco seco", "Durazno", "Dátiles", "Garbanzo", "Goma xantana", "Harina de arroz", "Harina de garbanzo", "Harina de plátano verde", "Harina de quinoa", "Higos secos", "Hinojo", "Huevo de gallina", "Jengibre", "Laurel", "Leche de coco (lata)", "Lechuga costina", "Lenteja", "Levadura biológica", "Levadura nutricional", "Limón", "Limón amarillo", "Linaza", "Macadamia", "Mango", "Manzana", "Mejorana", "Merluza", "Naranja", "Nueces", "Nuez moscada", "Orégano", "Palmito", "Papaya", "Pasas", "Perejil", "Pimentón", "Pimienta negra", "Piña", "Plátano", "Pollo: pechuga", "Polvo de hornear", "Probióticos", "Psyllium", "Puerro (parte blanca)", "Páprica", "Queso de búfala", "Quinoa", "Repollo morado", "Romero", "Sal", "Salvia", "Semillas de girasol", "Sésamo", "Tomate", "Tomillo", "Zanahoria", "Zapallito italiano", "Zapallo camote", "Ñame"],
+  3: ["Aceite de coco", "Aceite de oliva", "Aceto balsámico", "Adobo", "Agua de coco", "Ajo", "Ají", "Ají verde (cristal)", "Albahaca", "Almendras", "Aminos de coco", "Anís estrellado", "Apio", "Arroz integral", "Avena", "Bebida vegetal de almendras", "Berenjena", "Betarraga", "Brócoli", "Camote", "Canela", "Cardamomo", "Cebolla", "Cebolla morada", "Cerdo: lomo", "Champiñón", "Chía", "Ciboulette", "Ciruelas secas", "Coco rallado", "Coliflor", "Curry", "Cúrcuma", "Damasco seco", "Durazno", "Dátiles", "Garbanzo", "Goma xantana", "Harina de arroz", "Harina de plátano verde", "Harina de quinoa", "Hinojo", "Huevo de gallina", "Jengibre", "Laurel", "Leche de coco (lata)", "Lechuga costina", "Lenteja", "Levadura biológica", "Levadura nutricional", "Limón", "Limón amarillo", "Linaza", "Macadamia", "Mango", "Manzana", "Mejorana", "Merluza", "Miso", "Naranja", "Nueces", "Nuez moscada", "Orégano", "Palta", "Papaya", "Pasas", "Pepino", "Perejil", "Pimentón", "Pimienta negra", "Piña", "Plátano", "Pollo: pechuga", "Polvo de hornear", "Poroto verde", "Probióticos", "Psyllium", "Puerro (parte blanca)", "Páprica", "Quinoa", "Repollo morado", "Romero", "Sal", "Salmón", "Salvia", "Semillas de girasol", "Sésamo", "Tomate", "Tomillo", "Zanahoria", "Zapallito italiano", "Zapallo camote"],
+  4: ["Aceite de coco", "Aceite de oliva", "Aceitunas", "Aceto balsámico", "Adobo", "Agua de coco", "Ajo", "Ají", "Albahaca", "Almendras", "Apio", "Arroz integral", "Avena", "Azúcar rubia", "Bebida vegetal de almendras", "Camote", "Canela", "Cardamomo", "Cebolla", "Cebolla morada", "Chía", "Ciboulette", "Ciruelas secas", "Coco rallado", "Coliflor", "Cúrcuma", "Damasco seco", "Durazno", "Dátiles", "Garbanzo", "Goma xantana", "Harina de arroz", "Harina de garbanzo", "Harina de plátano verde", "Harina de quinoa", "Hinojo", "Huevo de gallina", "Jengibre", "Laurel", "Leche de coco (lata)", "Lechuga costina", "Lenteja", "Levadura biológica", "Limón", "Limón amarillo", "Linaza", "Macadamia", "Mango", "Manzana", "Mejorana", "Merluza", "Naranja", "Nueces", "Nuez moscada", "Orégano", "Palmito", "Papaya", "Pasas", "Perejil", "Pimienta negra", "Piña", "Plátano", "Pollo: pechuga", "Polvo de hornear", "Probióticos", "Psyllium", "Puerro (parte blanca)", "Páprica", "Quinoa", "Romero", "Sal", "Semillas de girasol", "Sésamo", "Tahini", "Tofu", "Tomate", "Tomillo", "Zanahoria", "Zapallito italiano", "Zapallo camote"]
+};
 const NOMES_MARCA = {F:"alto FODMAP", S:"sazonal", B:"traz do Brasil", "?":"confirmar"};
 
 // ---------------------------------------------------------------- estado
@@ -850,6 +865,23 @@ function diagnostico(){
   );
 }
 function irSemana(w){ estado.semana=w; salvar(); render(); }
+function carregarListaSemana(){
+  const sel=document.getElementById("semanaCarregar");
+  const n=sel ? sel.value : "1";
+  const alvo=LISTA_SEMANA[n] || [];
+  const conjunto=new Set(alvo);
+  const m=sel_atual();
+  let add=0; const jaContei=new Set();
+  GRUPOS.forEach((g,gi)=>g.itens.forEach((it,ii)=>{
+    if(!conjunto.has(it.cl)) return;
+    const k=id(gi,ii);
+    if(m[k]===undefined){ m[k]=""; }
+    if(!jaContei.has(it.cl)){ jaContei.add(it.cl); add++; }
+  }));
+  salvar(); render();
+  alert("Lista da Semana "+n+" carregada: "+add+" item(ns) marcados nesta semana.");
+}
+function sel_atual(){ return estado.marcados[estado.semana] || (estado.marcados[estado.semana]={}); }
 function marcarTudo(){
   const m=sel();
   GRUPOS.forEach((g,gi)=>g.itens.forEach((it,ii)=>{
