@@ -3,21 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Planilha de compras — Santiago (v12)</title>
+<title>Planilha de compras — Santiago (v13)</title>
 <style>
   :root{ --verde:#1F6F4A; --verde-claro:#E8F1EC; --cinza:#6B6B6B; --linha:#DCDCDC; --areia:#FBF8F1; }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body{ margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:#222; background:#fff; }
-  header{ position:sticky; top:0; background:#fff; border-bottom:1px solid var(--linha); padding:14px 16px 10px; z-index:5; }
-  h1{ font-size:22px; color:var(--verde); margin:0 0 2px; }
-  .sub{ font-size:13px; color:var(--cinza); margin:0 0 10px; }
-  .semanas{ display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
-  .semana{ border:1px solid var(--linha); background:#fff; color:#333; border-radius:999px; padding:10px 18px; font-size:15px; cursor:pointer; }
+  header{ position:sticky; top:0; background:#fff; border-bottom:1px solid var(--linha); padding:10px 14px 8px; z-index:5; }
+  h1{ font-size:19px; color:var(--verde); margin:0 0 2px; }
+  .sub{ font-size:12px; color:var(--cinza); margin:0 0 8px; }
+  .semanas{ display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; }
+  .semana{ border:1px solid var(--linha); background:#fff; color:#333; border-radius:999px; padding:7px 14px; font-size:14px; cursor:pointer; }
   .semana.on{ background:var(--verde); border-color:var(--verde); color:#fff; font-weight:600; }
-  .faixa{ display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:#6B6B6B; margin:0 0 10px; }
+  .faixa{ display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:#6B6B6B; margin:0 0 8px; }
+  .acoes.extra{ display:none; }
+  .acoes.extra.on{ display:flex; }
+  header{ padding:10px 14px 8px; }
   .faixa b{ color:#1F6F4A; }
-  .acoes{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  .btn{ border:1px solid var(--linha); background:#fff; color:#333; border-radius:10px; padding:9px 13px; font-size:14px; cursor:pointer; }
+  .acoes{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .btn{ border:1px solid var(--linha); background:#fff; color:#333; border-radius:10px; padding:7px 11px; font-size:13px; cursor:pointer; }
   .btn.primario{ background:var(--verde); border-color:var(--verde); color:#fff; }
   .btn.perigo{ color:#a33; }
   .contador{ margin-left:auto; font-size:13px; color:var(--cinza); }
@@ -71,11 +74,14 @@
     <button class="btn primario" onclick="previa()">Ver prévia da lista</button>
     <button class="btn primario" onclick="baixarPdf()">Baixar PDF</button>
     <button class="btn" onclick="marcarTudo()">Marcar todos</button>
+    <button class="btn" onclick="document.getElementById('extra').classList.toggle('on')">⋯ mais</button>
+    <span class="contador" id="contador"></span>
+  </div>
+  <div class="acoes extra" id="extra">
     <button class="btn" onclick="copiar()">Copiar</button>
     <button class="btn" id="btnBr" onclick="alternarBr()">Ocultar nomes do Brasil</button>
     <button class="btn perigo" onclick="limparSemana()">Limpar semana</button>
     <button class="btn perigo" onclick="limparTudo()">Limpar tudo</button>
-    <span class="contador" id="contador"></span>
   </div>
 </header>
 
@@ -432,7 +438,7 @@ function render(){
   document.getElementById("contador").textContent = total+" item(ns) na Semana "+estado.semana;
   document.getElementById("rodape").textContent = total+" selecionado(s)";
   const v=document.getElementById("versao");
-  if(v) v.textContent = "v12 · página carregada às " + new Date().toLocaleTimeString("pt-BR").slice(0,5);
+  if(v) v.textContent = "v13 · página carregada às " + new Date().toLocaleTimeString("pt-BR").slice(0,5);
 }
 let div_aberto = {0:true,1:true};
 
